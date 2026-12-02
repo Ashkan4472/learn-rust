@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b7410e">
+<title>Learn Rust: tracker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦀</text></svg>">
+<style>
+  :root {
+    --bg: #fbf8f5; --fg: #1d1a17; --muted: #6b635b; --line: #e6dfd7; --card: #fff;
+    --accent: #b7410e; --accent-soft: #f6e3d8; --done: #3d7a4a;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161412; --fg: #ece6df; --muted: #a2988e; --line: #2e2a26; --card: #1f1c19;
+            --accent: #f0814f; --accent-soft: #3a2519; --done: #7cc48b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  a { color: var(--accent); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 80px; }
+  header h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+  nav { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; gap: 6px;
+        padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  nav button { flex: 1; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+               background: var(--card); color: var(--fg); }
+  nav button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+  .summary { margin: 16px 0; }
+  .summary .row { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 6px; }
+  .next { background: var(--accent-soft); border-radius: 14px; padding: 14px; margin: 12px 0 20px; }
+  .next b { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+  .next a { font-size: 1.05rem; font-weight: 600; color: var(--fg); }
+  details.phase { border-top: 1px solid var(--line); }
+  details.phase > summary { list-style: none; cursor: pointer; padding: 14px 0; display: flex; align-items: center; gap: 10px; }
+  details.phase > summary::-webkit-details-marker { display: none; }
+  details.phase > summary h2 { font-size: 1.1rem; margin: 0; flex: 1; }
+  .count { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; scroll-margin-top: 70px; }
+  .step.complete { opacity: .6; }
+  .step h3 { margin: 0 0 4px; font-size: 1rem; display: flex; gap: 8px; align-items: baseline; }
+  .step h3 span:first-child { flex: 1; }
+  .step .note { margin: 0 0 6px; color: var(--muted); font-size: .9rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li.item { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px dashed var(--line); }
+  li.item:first-child { border-top: 0; }
+  li.item input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--done); flex: none; }
+  li.item .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  li.item.done .title { text-decoration: line-through; color: var(--muted); }
+  .tag { display: inline-block; font-size: .7rem; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); margin-left: 4px; vertical-align: 1px; }
+  .task .tag { background: var(--line); color: var(--muted); }
+  .subs summary { font-size: .8rem; color: var(--muted); cursor: pointer; margin-top: 2px; }
+  .subs ol { margin: 4px 0 0; padding-left: 18px; font-size: .88rem; }
+  .subs li { padding: 2px 0; }
+  .books { display: grid; gap: 10px; }
+  .book { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .book h3 { margin: 0 0 8px; font-size: 1rem; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; font-size: .9rem; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hint { color: var(--muted); font-size: .88rem; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  .tools button { font: inherit; font-size: .9rem; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--fg); color: var(--bg);
+           padding: 10px 16px; border-radius: 10px; font-size: .9rem; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🦀 Learn Rust</h1>
+    <p>Step-by-step plan from <a href="https://github.com/Ashkan4472/learn-rust/blob/main/ROADMAP.md">ROADMAP.md</a>. Tick things off as you go.</p>
+  </header>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="plan">Plan</button>
+    <button role="tab" aria-selected="false" data-tab="dl">Books &amp; downloads</button>
+  </nav>
+
+  <main id="plan">
+    <section class="summary">
+      <div class="row"><span>Overall</span><span class="count" id="total-count"></span></div>
+      <div class="bar"><i id="total-bar"></i></div>
+    </section>
+    <div class="next" id="next"></div>
+    <div id="phases"></div>
+    <div class="tools">
+      <button id="sync">Copy sync link</button>
+      <button id="collapse">Collapse finished phases</button>
+    </div>
+    <p class="hint">Progress is saved in this browser. To move it to your phone (or back), tap <b>Copy sync link</b> and open that link on the other device. Ticks get merged; nothing is removed.</p>
+  </main>
+
+  <main id="dl" hidden>
+    <p class="hint">EPUB is best on a phone: open it in Apple Books or Google Play Books. PDF keeps the website layout. Files are rebuilt from the latest online books every month.</p>
+    <div class="books" id="books"></div>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const KEY = "learn-rust-progress";
+let done = JSON.parse(localStorage.getItem(KEY) || "{}");
+let data;
+const save = () => localStorage.setItem(KEY, JSON.stringify(done));
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+// titles in SUMMARY.md may contain `code`
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function importHash() {
+  const m = location.hash.match(/^#sync=(.+)$/);
+  if (!m) return;
+  try {
+    const ids = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    let added = 0;
+    for (const id of ids) if (!done[id]) { done[id] = 1; added++; }
+    save();
+    toast(`Synced: ${added} new item${added === 1 ? "" : "s"} ticked`);
+  } catch { toast("That sync link is broken"); }
+  history.replaceState(null, "", location.pathname);
+}
+
+const stepIds = s => [...s.items, ...s.tasks].map(i => i.id);
+const countDone = ids => ids.filter(id => done[id]).length;
+
+function itemHTML(it, isTask) {
+  const title = isTask
+    ? (it.url ? `<a class="title" href="${esc(it.url)}" target="_blank" rel="noopener">${md(it.text)}</a>` : `<span class="title">${md(it.text)}</span>`)
+    : `<a class="title" href="${esc(it.url)}" target="_blank" rel="noopener">${md(it.title)}</a><span class="tag">${esc(data.books[it.book].title)}</span>`;
+  const subs = !isTask && it.subs.length
+    ? `<details class="subs"><summary>${it.subs.length} sections</summary><ol>${it.subs.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${md(s.title)}</a></li>`).join("")}</ol></details>`
+    : "";
+  return `<li class="item ${isTask ? "task" : ""} ${done[it.id] ? "done" : ""}">
+    <input type="checkbox" data-id="${esc(it.id)}" ${done[it.id] ? "checked" : ""} aria-label="Done: ${esc(isTask ? it.text : it.title)}">
+    <div class="body">${title}${isTask ? '<span class="tag">task</span>' : ""}${subs}</div></li>`;
+}
+
+function render() {
+  const open = new Set([...document.querySelectorAll("details.phase[open]")].map(d => d.dataset.i));
+  const first = !$("#phases").children.length;
+  let all = 0, fin = 0, next = null;
+  $("#phases").innerHTML = data.phases.map((ph, pi) => {
+    const ids = ph.steps.flatMap(stepIds), d = countDone(ids);
+    all += ids.length; fin += d;
+    const steps = ph.steps.map((st, si) => {
+      const sids = stepIds(st), sd = countDone(sids), complete = sd === sids.length;
+      if (!complete && !next) next = {ph, pi, st, si};
+      return `<article class="step ${complete ? "complete" : ""}" id="s${pi}-${si}">
+        <h3><span>${md(st.title)}</span><span class="count">${sd}/${sids.length}</span></h3>
+        ${st.note ? `<p class="note">${md(st.note)}</p>` : ""}
+        <ul>${st.items.map(i => itemHTML(i, false)).join("")}${st.tasks.map(t => itemHTML(t, true)).join("")}</ul>
+      </article>`;
+    }).join("");
+    const isOpen = first ? d < ids.length && (!next || next.pi === pi) : open.has(String(pi));
+    return `<details class="phase" data-i="${pi}" ${isOpen ? "open" : ""}>
+      <summary><h2>${esc(ph.title)}</h2><span class="count">${d}/${ids.length}</span></summary>
+      <div class="bar" style="margin-bottom:12px"><i style="width:${ids.length ? 100 * d / ids.length : 0}%"></i></div>
+      ${steps}</details>`;
+  }).join("");
+  $("#total-count").textContent = `${fin}/${all} · ${Math.round(100 * fin / all)}%`;
+  $("#total-bar").style.width = `${100 * fin / all}%`;
+  $("#next").innerHTML = next
+    ? `<b>Up next · ${esc(next.ph.title)}</b><a href="#s${next.pi}-${next.si}">${md(next.st.title)}</a>`
+    : `<b>Done</b>You finished the whole plan. 🎉`;
+}
+
+function renderBooks() {
+  $("#books").innerHTML = Object.values(data.books).map(b => `<div class="book"><h3>${esc(b.title)}</h3><div class="btns">
+    ${b.dl.epub ? `<a class="btn primary" href="${b.dl.epub}" download>EPUB</a>` : ""}
+    ${b.dl.pdf ? `<a class="btn" href="${b.dl.pdf}" download>PDF</a>` : ""}
+    <a class="btn" href="${esc(b.home)}" target="_blank" rel="noopener">Read online</a>
+    ${!b.dl.epub && !b.dl.pdf ? '<span class="hint">download not built yet</span>' : ""}</div></div>`).join("");
+}
+
+document.addEventListener("change", e => {
+  const id = e.target.dataset?.id;
+  if (!id) return;
+  if (e.target.checked) done[id] = 1; else delete done[id];
+  save(); render();
+});
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("#plan").hidden = b.dataset.tab !== "plan";
+  $("#dl").hidden = b.dataset.tab !== "dl";
+});
+$("#sync").onclick = async () => {
+  const url = location.origin + location.pathname + "#sync=" + btoa(unescape(encodeURIComponent(JSON.stringify(Object.keys(done)))));
+  try { await navigator.clipboard.writeText(url); toast("Sync link copied. Open it on your other device."); }
+  catch { prompt("Copy this link:", url); }
+};
+$("#collapse").onclick = () => document.querySelectorAll("details.phase").forEach(d => {
+  const c = d.querySelector(".count").textContent.split("/");
+  if (c[0] === c[1]) d.open = false;
+});
+
+fetch("data.json").then(r => r.json()).then(d => { data = d; importHash(); render(); renderBooks(); });
+</script>
+</body>
+</html>

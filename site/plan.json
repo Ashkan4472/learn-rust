@@ -1,0 +1,100 @@
+[
+  {"phase": "0 · Setup", "steps": [
+    {"title": "Toolchain + editor", "tasks": [
+      "rustup update && rustup component add rust-src",
+      "Editor: rust-analyzer, check on save runs clippy",
+      "cargo install bacon rustlings",
+      "rustlings init (in a folder outside this repo)",
+      {"text": "Bookmark std docs", "url": "https://doc.rust-lang.org/std/"}
+    ]}
+  ]},
+
+  {"phase": "1 · Core language", "steps": [
+    {"title": "Getting started", "read": [{"book": "book", "from": "title-page.md", "to": "ch03-00-common-programming-concepts.md"}],
+     "tasks": ["Rustlings 00_intro → 04_primitive_types"]},
+    {"title": "Ownership: read it twice", "note": "The concept that's new compared to Go/TS. Go slowly.",
+     "read": [{"book": "book", "from": "ch04-00-understanding-ownership.md", "to": "ch04-00-understanding-ownership.md"},
+              {"book": "rust-by-example", "from": "scope.md", "to": "scope.md"}],
+     "tasks": ["Rustlings 06_move_semantics"]},
+    {"title": "Structs + enums + match", "read": [{"book": "book", "from": "ch05-00-structs.md", "to": "ch06-00-enums.md"}],
+     "tasks": ["Rustlings 07_structs, 08_enums"]},
+    {"title": "Modules + collections", "read": [{"book": "book", "from": "ch07-00-managing-growing-projects-with-packages-crates-and-modules.md", "to": "ch08-00-common-collections.md"}],
+     "tasks": ["Rustlings 05_vecs, 09_strings, 10_modules, 11_hashmaps"]},
+    {"title": "Errors: Result and ?", "note": "Go `if err != nil { return err }` is `?`.",
+     "read": [{"book": "book", "from": "ch09-00-error-handling.md", "to": "ch09-00-error-handling.md"}],
+     "tasks": ["Rustlings 12_options, 13_error_handling"]},
+    {"title": "Generics, traits, lifetimes, tests", "read": [{"book": "book", "from": "ch10-00-generics.md", "to": "ch11-00-testing.md"}],
+     "tasks": ["Rustlings 14_generics → 17_tests", "Re-read the lifetimes section a day later"]},
+    {"title": "Fast review: Comprehensive Rust days 1–2", "note": "Skim what you know; do the exercises.",
+     "read": [{"book": "comprehensive-rust", "parts": ["Day 1: Morning", "Day 1: Afternoon", "Day 2: Morning", "Day 2: Afternoon"]}]},
+    {"title": "Phase 1 projects", "tasks": [
+      "wc clone: count lines/words/bytes of a file",
+      "Guessing game (ch 2) + a high-score file",
+      "Port one small util from IPLocation (Go) to Rust and compare"
+    ]}
+  ]},
+
+  {"phase": "2 · Idiomatic Rust", "steps": [
+    {"title": "Build minigrep (code along)", "read": [{"book": "book", "from": "ch12-00-an-io-project.md", "to": "ch12-00-an-io-project.md"}]},
+    {"title": "Closures + iterators", "read": [{"book": "book", "from": "ch13-00-functional-features.md", "to": "ch13-00-functional-features.md"}],
+     "tasks": ["Rustlings 18_iterators", "Rewrite one loop-heavy function with iterators"]},
+    {"title": "Cargo + smart pointers", "read": [{"book": "book", "from": "ch14-00-more-about-cargo.md", "to": "ch15-00-smart-pointers.md"}],
+     "tasks": ["Rustlings 19_smart_pointers"]},
+    {"title": "Threads + channels", "note": "Compare with goroutines + chan.",
+     "read": [{"book": "book", "from": "ch16-00-concurrency.md", "to": "ch16-00-concurrency.md"}],
+     "tasks": ["Rustlings 20_threads"]},
+    {"title": "Trait objects, patterns, advanced features", "read": [{"book": "book", "from": "ch18-00-oop.md", "to": "ch20-00-advanced-features.md"}],
+     "tasks": ["Rustlings 21_macros → 23_conversions (finish Rustlings)"]},
+    {"title": "Final Book project: web server", "read": [{"book": "book", "from": "ch21-00-final-project-a-web-server.md", "to": "ch21-00-final-project-a-web-server.md"}]},
+    {"title": "Review: Comprehensive Rust days 3–4", "read": [{"book": "comprehensive-rust", "parts": ["Day 3: Morning", "Day 3: Afternoon", "Day 4: Morning", "Day 4: Afternoon"]}]},
+    {"title": "Real CLI apps", "read": [{"book": "cli-book"}],
+     "tasks": [
+       {"text": "serde + serde_json derive", "url": "https://serde.rs/"},
+       {"text": "clap derive API", "url": "https://docs.rs/clap/latest/clap/_derive/index.html"},
+       {"text": "anyhow (apps) / thiserror (libraries)", "url": "https://docs.rs/anyhow"}
+     ]},
+    {"title": "Project: wr CLI", "tasks": ["Read ~/.claude/projects/*/*.jsonl and sum time per project (clap + serde_json + walkdir + chrono)"]},
+    {"title": "Reference: Rust by Example", "note": "Not linear. Look up topics as you need them; tick when you've been through a section.",
+     "read": [{"book": "rust-by-example"}]}
+  ]},
+
+  {"phase": "3 · Async + backend", "steps": [
+    {"title": "Async in the Book", "read": [{"book": "book", "from": "ch17-00-async-await.md", "to": "ch17-00-async-await.md"}]},
+    {"title": "Async Book: guide", "read": [{"book": "async-book", "parts": ["Part 1: guide"]}]},
+    {"title": "Tokio tutorial: build mini-redis", "read": [{"book": "tokio"}], "tasks": ["Code mini-redis alongside, don't just read"]},
+    {"title": "Concurrency deep pass", "read": [{"book": "comprehensive-rust", "parts": ["Concurrency: Morning", "Concurrency: Afternoon"]}]},
+    {"title": "Backend stack", "tasks": [
+      {"text": "axum examples", "url": "https://github.com/tokio-rs/axum/tree/main/examples"},
+      {"text": "sqlx", "url": "https://github.com/launchbadge/sqlx"},
+      {"text": "tracing + tracing-subscriber", "url": "https://docs.rs/tracing"},
+      {"text": "tower middleware (timeout, CORS)", "url": "https://docs.rs/tower-http"},
+      {"text": "reqwest HTTP client", "url": "https://docs.rs/reqwest"}
+    ]},
+    {"title": "Project (pick one, finish it)", "tasks": [
+      "IPLocation API in axum + sqlx; benchmark vs Go with oha",
+      {"text": "TelegramInbox with teloxide", "url": "https://github.com/teloxide/teloxide"},
+      "ExpenseTracker REST API (axum + sqlx + SQLite)"
+    ]}
+  ]},
+
+  {"phase": "4 · Deep understanding", "steps": [
+    {"title": "Lifetimes for real", "read": [{"book": "rust-blog"}],
+     "tasks": [{"text": "Crust of Rust: lifetime annotations", "url": "https://www.youtube.com/results?search_query=crust+of+rust+lifetime+annotations"}]},
+    {"title": "Rust for Rustaceans", "tasks": [{"text": "Read Rust for Rustaceans (Jon Gjengset, paid)", "url": "https://rust-for-rustaceans.com/"}]},
+    {"title": "Async Book: reference", "read": [{"book": "async-book", "parts": ["Part 2: reference"]}]},
+    {"title": "Unsafe", "read": [{"book": "nomicon"}, {"book": "comprehensive-rust", "parts": ["Unsafe"]}]},
+    {"title": "Atomics and locks", "tasks": [{"text": "Rust Atomics and Locks (Mara Bos, free online)", "url": "https://marabos.nl/atomics/"}]},
+    {"title": "Idioms + macros", "read": [{"book": "comprehensive-rust", "parts": ["Idiomatic Rust", "Macros: Morning", "Macros: Afternoon"]}],
+     "tasks": ["criterion benchmarks", "proptest + insta + cargo-nextest", "Cargo workspaces + features"]}
+  ]},
+
+  {"phase": "5 · Specialize", "steps": [
+    {"title": "Godot: gdext", "read": [{"book": "godot-rust-book"}],
+     "tasks": [{"text": "Bevy quick start (ECS)", "url": "https://bevy.org/learn/quick-start/introduction/"}]},
+    {"title": "Flutter + Rust", "tasks": [{"text": "flutter_rust_bridge quickstart", "url": "https://cjycode.com/flutter_rust_bridge/quickstart"}]},
+    {"title": "Desktop: Tauri", "tasks": [{"text": "Tauri: create a project (ClaudeManager fits)", "url": "https://v2.tauri.app/start/"}]},
+    {"title": "MCP server in Rust", "tasks": [{"text": "rmcp SDK: port krita-mcp", "url": "https://github.com/modelcontextprotocol/rust-sdk"}]},
+    {"title": "WebAssembly", "tasks": [{"text": "wasm-bindgen guide", "url": "https://rustwasm.github.io/docs/wasm-bindgen/"}]},
+    {"title": "Optional: Android + bare metal", "read": [{"book": "comprehensive-rust", "parts": ["Android", "Bare Metal: Morning", "Bare Metal: Afternoon"]}]}
+  ]}
+]

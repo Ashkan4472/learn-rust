@@ -44,8 +44,9 @@ Book ch. 12–17 + **Rust by Example** (https://doc.rust-lang.org/rust-by-exampl
 - [ ] Ch 13: closures + **iterators** (`map/filter/fold/collect`) — replaces most for-loops
 - [ ] Ch 15: smart pointers: `Box`, `Rc`, `RefCell`, `Arc`, `Mutex` — know when each is needed
 - [ ] Ch 16: threads, channels (`std::sync::mpsc`) — map to goroutines + channels
-- [ ] Ch 17: trait objects `dyn Trait` vs generics `impl Trait`
-- [ ] Ch 18–19: patterns everywhere, `if let`, `let else`, `while let`
+- [ ] Ch 18: trait objects `dyn Trait` vs generics `impl Trait`
+- [ ] Ch 19–20: patterns everywhere (`if let`, `let else`, `while let`), advanced features
+- [ ] Ch 21: final project, multithreaded web server
 - [ ] Error crates: `thiserror` (libraries), `anyhow` (apps)
 - [ ] Serde: `serde` + `serde_json` — derive Serialize/Deserialize (≈ Go struct tags)
 - [ ] CLI: `clap` with derive API
@@ -58,6 +59,7 @@ Project:
 ## Phase 3 — Async + backend (3–4 weeks)
 You build Go APIs — this is where Rust pays off for you.
 
+- [ ] Book ch 17: async/await fundamentals
 - [ ] **Async Book** (https://rust-lang.github.io/async-book/) — futures, `async/await`, why `Send` matters
 - [ ] **Tokio tutorial** (https://tokio.rs/tokio/tutorial) — build mini-redis, start to finish
 - [ ] `reqwest` — HTTP client
