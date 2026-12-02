@@ -2,7 +2,7 @@
 
 Personal Rust learning repo. Plan: [ROADMAP.md](ROADMAP.md).
 
-**Tracker + phone downloads (EPUB/PDF): https://ashkan4472.github.io/learn-rust/**
+**Tracker + phone downloads (EPUB/PDF): https://ashkan.is-a.dev/learn-rust/**
 
 The tracker's steps live in [site/plan.json](site/plan.json); chapters come from each book's `SUMMARY.md`. Edit the plan, push, and the site rebuilds.
 
