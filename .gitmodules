@@ -1,0 +1,27 @@
+[submodule "books/book"]
+	path = books/book
+	url = https://github.com/rust-lang/book.git
+[submodule "books/rust-by-example"]
+	path = books/rust-by-example
+	url = https://github.com/rust-lang/rust-by-example.git
+[submodule "books/async-book"]
+	path = books/async-book
+	url = https://github.com/rust-lang/async-book.git
+[submodule "books/nomicon"]
+	path = books/nomicon
+	url = https://github.com/rust-lang/nomicon.git
+[submodule "books/comprehensive-rust"]
+	path = books/comprehensive-rust
+	url = https://github.com/google/comprehensive-rust.git
+[submodule "books/cli-book"]
+	path = books/cli-book
+	url = https://github.com/rust-cli/book.git
+[submodule "books/tokio-website"]
+	path = books/tokio-website
+	url = https://github.com/tokio-rs/website.git
+[submodule "books/rust-blog"]
+	path = books/rust-blog
+	url = https://github.com/pretzelhammer/rust-blog.git
+[submodule "books/godot-rust-book"]
+	path = books/godot-rust-book
+	url = https://github.com/godot-rust/book.git
